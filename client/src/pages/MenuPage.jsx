@@ -4,6 +4,15 @@ import MenuItems from "../components/MenuItems";
 import Line from "../components/Line";
 import { FaCaretRight, FaCaretLeft } from "react-icons/fa";
 import PacmanLoader from "react-spinners/PacmanLoader";
+import NotificationToggle from "../components/NotificationToggle";
+
+const MEAL_TYPES = ["breakfast", "lunch", "snacks", "dinner"];
+
+// Notifications deep-link to /?meal=lunch
+const getInitialMenuType = () => {
+  const requested = new URLSearchParams(window.location.search).get("meal");
+  return MEAL_TYPES.includes(requested) ? requested : getDefaultMenuType();
+};
 
 const MenuPage = () => {
   const [loading, setLoading] = useState(true);
@@ -12,8 +21,7 @@ const MenuPage = () => {
   const [allMenus, setAllMenus] = useState(null);
 
   useEffect(() => {
-    const defaultType = getDefaultMenuType();
-    fetchAllMenus(defaultType);
+    fetchAllMenus(getInitialMenuType());
   }, []);
 
   const fetchAllMenus = async (initialType) => {
@@ -158,9 +166,12 @@ const MenuPage = () => {
             <h1 className="text-[52px] font-[Kaisei_Decol] leading-[1] text-[#2B2B29] capitalize">
               {menuData.type}
             </h1>
-            <h3 className="text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29] mt-2">
-              {formatDate(menuData.date)}
-            </h3>
+            <div className="mt-2 flex items-center gap-3">
+              <h3 className="text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29]">
+                {formatDate(menuData.date)}
+              </h3>
+              <NotificationToggle audience="user" align="center" />
+            </div>
           </div>
 
           <Line className="mt-4 w-[90%]" />
