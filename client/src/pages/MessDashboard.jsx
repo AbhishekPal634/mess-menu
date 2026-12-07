@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaSignOutAlt } from "react-icons/fa";
 import Line from "../components/Line";
 import { getMenu } from "../services/api.js";
@@ -8,6 +8,9 @@ import PacmanLoader from "react-spinners/PacmanLoader";
 import MenuTypeSelector from "../components/MenuTypeSelector";
 import RegularMenu from "../components/RegularMenu";
 import SnacksMenu from "../components/SnacksMenu";
+import NotificationToggle from "../components/NotificationToggle";
+
+const MEAL_TYPES = ["breakfast", "lunch", "snacks", "dinner"];
 
 const capitalizeWords = (str) => {
   return str
@@ -18,7 +21,13 @@ const capitalizeWords = (str) => {
 
 const MessDashboard = () => {
   const navigate = useNavigate();
-  const [selectedType, setSelectedType] = useState("breakfast");
+  const [searchParams] = useSearchParams();
+  // Admin reminder notifications deep-link here: /mess/dashboard?meal=lunch&day=tomorrow
+  const deepLink = useRef({
+    meal: MEAL_TYPES.includes(searchParams.get("meal")) ? searchParams.get("meal") : null,
+    day: searchParams.get("day") === "tomorrow" ? "Tomorrow" : null,
+  });
+  const [selectedType, setSelectedType] = useState(deepLink.current.meal || "breakfast");
   const [regularMenu, setRegularMenu] = useState({
     type: "",
     menu: [],
@@ -112,7 +121,9 @@ const MessDashboard = () => {
         }
       );
 
-      const dateOption = determineDateOption(response.data.date);
+      let dateOption = determineDateOption(response.data.date);
+      // Opened from a "set tomorrow's menu" reminder: preselect "Tomorrow" in the dropdown
+      if (deepLink.current.day && deepLink.current.meal === type) dateOption = deepLink.current.day;
 
       const updatedResponse = {
         ...response.data,
@@ -222,7 +233,8 @@ const MessDashboard = () => {
           </span>
         </div>
       )}
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center gap-3">
+        <NotificationToggle audience="admin" align="right" />
         <button
           onClick={handleLogout}
           className="flex items-center gap-2 px-4 py-2 bg-[#2B2B29] text-[#ECDFCB] rounded-md 
@@ -251,7 +263,10 @@ const MessDashboard = () => {
         <div className="flex flex-col gap-4 md:flex-row md:justify-between md:items-center">
           <MenuTypeSelector
             selectedType={selectedType}
-            setSelectedType={setSelectedType}
+            setSelectedType={(t) => {
+              deepLink.current = { meal: null, day: null }; // user took over; stop forcing the deep-linked date
+              setSelectedType(t);
+            }}
           />
           <DateSelector
             selectedType={selectedType}
