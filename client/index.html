@@ -15,11 +15,107 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="alternate" type="text/plain" title="LLM Context" href="/llms.txt" />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
     <meta name="theme-color" content="#ECDFCB" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Preconnect Google Fonts to eliminate render-blocking CSS @import -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Kaisei+Decol&display=swap"
+    />
+
     <link href="./src/index.css" rel="stylesheet" />
-    <title>Mess Menu</title>
+
+    <title>NMIMS Mess Menu — Today's Breakfast, Lunch, Snacks & Dinner</title>
+    <meta
+      name="description"
+      content="View today's live NMIMS mess menu for Breakfast, Lunch, Special Snacks with prices, and Dinner. Automatically displays the current meal and offers push notifications 1 hour before each meal."
+    />
+    <meta
+      name="keywords"
+      content="NMIMS mess menu, mess menu, daily mess menu, hostel mess menu, breakfast menu, lunch menu, snacks menu, dinner menu, meal timings"
+    />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="author" content="Chinmay Soni" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NMIMS Mess Menu" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://nmims-mess-menu.vercel.app/" />
+    <meta property="og:title" content="NMIMS Mess Menu — Today's Breakfast, Lunch, Snacks & Dinner" />
+    <meta
+      property="og:description"
+      content="Live daily mess menu for Breakfast, Lunch, Snacks (with prices), and Dinner with optional meal reminders."
+    />
+    <meta property="og:image" content="https://nmims-mess-menu.vercel.app/icon-512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="NMIMS Mess Menu — Today's Breakfast, Lunch, Snacks & Dinner" />
+    <meta
+      name="twitter:description"
+      content="Check today's Breakfast, Lunch, Special Snacks, and Dinner menu and subscribe to meal notifications."
+    />
+    <meta name="twitter:image" content="https://nmims-mess-menu.vercel.app/icon-512.png" />
+
     <meta name="google-site-verification" content="5nxzRVyydkUFrmkNg2FuLRw5M5QuyA50EHJvhkUE4wU" />
+
+    <!-- Baseline Structured Data (SEO + AEO) -->
+    <script id="dynamic-seo-schema" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "NMIMS Mess Menu",
+            "url": "https://nmims-mess-menu.vercel.app/",
+            "description": "Daily NMIMS campus and hostel mess menu displaying live Breakfast, Lunch, Special Snacks with prices, and Dinner.",
+            "inLanguage": "en-IN"
+          },
+          {
+            "@type": "FoodEstablishment",
+            "name": "NMIMS Campus Mess",
+            "url": "https://nmims-mess-menu.vercel.app/",
+            "servesCuisine": "Indian",
+            "priceRange": "₹"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What meals are available on NMIMS Mess Menu?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "NMIMS Mess Menu displays daily Breakfast, Lunch, Special Snacks (categorized with INR prices), and Dinner, automatically switching to the relevant meal based on the time of day."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What are the daily mess meal timings?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Standard meal timings (IST) are Breakfast at 7:30 AM, Lunch at 12:00 PM, and Dinner at 7:30 PM, with Snacks available in the afternoon and evening."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I get notified when the mess menu is updated?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Click the notification bell icon next to the date on the Mess Menu page and enable notifications to receive a push alert 60 minutes before Breakfast, Lunch, or Dinner once updated."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body>

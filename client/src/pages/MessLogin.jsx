@@ -4,6 +4,7 @@ import { jwtDecode } from "jwt-decode";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import Line from "../components/Line";
 import axios from "axios";
+import { applyPageSeo } from "../utils/seo";
 
 const MessLogin = () => {
   const [formData, setFormData] = useState({ username: "", password: "" });
@@ -12,6 +13,11 @@ const MessLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    applyPageSeo({
+      title: "Admin Login — Mess Menu",
+      description: "Mess administrator login page.",
+      noindex: true,
+    });
     // Check if user is already logged in with a valid token
     const token = localStorage.getItem("authToken");
     if (token) {
@@ -76,7 +82,7 @@ const MessLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#ECDFCB] p-4 sm:p-6 md:p-8">
+    <main className="min-h-screen flex items-center justify-center bg-[#ECDFCB] p-4 sm:p-6 md:p-8">
       <div className="bg-[#F9F0E1] w-full max-w-md p-4 sm:p-6 md:p-8 shadow-lg relative">
         {/* Decorative corners */}
         <div className="absolute top-0 left-0 w-12 h-12 border-l-2 border-t-2 border-[#2B2B29]/30"></div>
@@ -133,6 +139,7 @@ const MessLogin = () => {
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#2B2B29]/70 hover:text-[#2B2B29] transition-colors cursor-pointer p-1"
               >
@@ -157,7 +164,7 @@ const MessLogin = () => {
           </div>
         </form>
       </div>
-    </div>
+    </main>
   );
 };
 

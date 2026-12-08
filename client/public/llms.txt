@@ -1,0 +1,20 @@
+# NMIMS Mess Menu
+
+> Daily NMIMS hostel and campus mess menu web application displaying live Breakfast, Lunch, Special Snacks (with INR prices), and Dinner menus, IST meal timings, and optional push notifications before each meal.
+
+## Public Menu Views
+- [Today's Active Meal](https://nmims-mess-menu.vercel.app/): Automatically selects Breakfast, Lunch, Snacks, or Dinner based on current IST time of day.
+- [Breakfast Menu](https://nmims-mess-menu.vercel.app/?meal=breakfast): Daily morning breakfast dishes and serving date.
+- [Lunch Menu](https://nmims-mess-menu.vercel.app/?meal=lunch): Daily afternoon lunch dishes and serving date.
+- [Snacks Menu](https://nmims-mess-menu.vercel.app/?meal=snacks): Categorized special snacks, South Indian dishes, egg items, and beverages with INR prices.
+- [Dinner Menu](https://nmims-mess-menu.vercel.app/?meal=dinner): Daily evening dinner dishes and serving date.
+
+## Standard Meal Schedule (IST)
+- Breakfast: 07:30 AM IST (notifications sent 60 minutes prior at 06:30 AM IST once updated)
+- Lunch: 12:00 PM IST (notifications sent 60 minutes prior at 11:00 AM IST once updated)
+- Dinner: 07:30 PM IST (notifications sent 60 minutes prior at 06:30 PM IST once updated)
+- Snacks: Served afternoon and evening with fixed category pricing
+
+## Optional
+- [Web App Manifest](https://nmims-mess-menu.vercel.app/manifest.webmanifest): Progressive Web App metadata and icons for mobile home screen installation.
+- [XML Sitemap](https://nmims-mess-menu.vercel.app/sitemap.xml): Search engine sitemap for all public meal views.

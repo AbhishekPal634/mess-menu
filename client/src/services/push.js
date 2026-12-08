@@ -1,18 +1,39 @@
 import api from "./api";
 
-const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+let cachedVapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY || "";
+let vapidKeyPromise = null;
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const PREFS_KEY = "pushPrefs";
 
 export const MEALS = ["breakfast", "lunch", "dinner"];
 export const DEFAULT_PREFS = { breakfast: true, lunch: true, dinner: true };
 
-export const isPushSupported = () =>
+export const isBrowserPushCapable = () =>
   typeof window !== "undefined" &&
   "serviceWorker" in navigator &&
   "PushManager" in window &&
-  "Notification" in window &&
-  !!VAPID_PUBLIC_KEY;
+  "Notification" in window;
+
+export const isPushSupported = () => isBrowserPushCapable() && !!cachedVapidKey;
+
+export async function resolveVapidKey() {
+  if (cachedVapidKey) return cachedVapidKey;
+  if (!vapidKeyPromise) {
+    vapidKeyPromise = api
+      .get("/push/vapid-key")
+      .then((res) => {
+        if (res.data?.publicKey) {
+          cachedVapidKey = res.data.publicKey;
+        }
+        return cachedVapidKey;
+      })
+      .catch(() => "")
+      .finally(() => {
+        vapidKeyPromise = null;
+      });
+  }
+  return vapidKeyPromise;
+}
 
 // iPhones only allow web push for sites added to the Home Screen (iOS/iPadOS 16.4+).
 export const needsIosInstall = () => {
@@ -52,7 +73,10 @@ export async function getSubscriptionState() {
 
 /** Must be called from a click handler – browsers block permission prompts otherwise. */
 export async function enablePush({ audience = "user", prefs = DEFAULT_PREFS } = {}) {
-  if (!isPushSupported()) throw new Error("Notifications aren't supported on this browser.");
+  const vapidPublicKey = await resolveVapidKey();
+  if (!isBrowserPushCapable() || !vapidPublicKey) {
+    throw new Error("Notifications aren't supported on this browser.");
+  }
 
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
@@ -68,7 +92,7 @@ export async function enablePush({ audience = "user", prefs = DEFAULT_PREFS } = 
   if (!sub) {
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+      applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
     });
   }
 

@@ -9,6 +9,7 @@ import MenuTypeSelector from "../components/MenuTypeSelector";
 import RegularMenu from "../components/RegularMenu";
 import SnacksMenu from "../components/SnacksMenu";
 import NotificationToggle from "../components/NotificationToggle";
+import { applyPageSeo } from "../utils/seo";
 
 const MEAL_TYPES = ["breakfast", "lunch", "snacks", "dinner"];
 
@@ -97,6 +98,14 @@ const MessDashboard = () => {
     }
     return formatDate(today);
   };
+
+  useEffect(() => {
+    applyPageSeo({
+      title: "Admin Dashboard — Mess Menu",
+      description: "Manage daily mess menus.",
+      noindex: true,
+    });
+  }, []);
 
   useEffect(() => {
     fetchMenu(selectedType);
@@ -248,13 +257,14 @@ const MessDashboard = () => {
         </button>
       </div>
 
+      <main>
       <div className="mt-16 md:mt-20 flex flex-col items-center justify-center">
         <h1 className="text-4xl md:text-6xl font-[Kaisei_Decol] leading-[1] text-[#2B2B29]">
           Mess Dashboard
         </h1>
-        <h3 className="text-xl md:text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29] mt-2">
+        <h2 className="text-xl md:text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29] mt-2">
           Edit Menu
-        </h3>
+        </h2>
       </div>
 
       <Line className="my-6 md:my-8" />
@@ -317,6 +327,7 @@ const MessDashboard = () => {
           </button>
         </div>
       </div>
+      </main>
     </div>
   );
 };

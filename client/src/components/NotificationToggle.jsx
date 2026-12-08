@@ -5,9 +5,11 @@ import {
   disablePush,
   enablePush,
   getSubscriptionState,
+  isBrowserPushCapable,
   isPushSupported,
   loadPrefs,
   needsIosInstall,
+  resolveVapidKey,
   updatePrefs,
 } from "../services/push";
 
@@ -18,17 +20,29 @@ import {
  */
 const NotificationToggle = ({ audience = "user", align = "right", className = "" }) => {
   const [open, setOpen] = useState(false);
+  const [supported, setSupported] = useState(() => isPushSupported());
   const [subscribed, setSubscribed] = useState(false);
   const [prefs, setPrefs] = useState(loadPrefs());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const panelRef = useRef(null);
 
-  const supported = isPushSupported();
   const iosHint = !supported && typeof window !== "undefined" && needsIosInstall();
 
   useEffect(() => {
-    getSubscriptionState().then((s) => setSubscribed(s.subscribed));
+    let active = true;
+    if (isPushSupported()) {
+      getSubscriptionState().then((s) => active && setSubscribed(s.subscribed));
+    } else if (isBrowserPushCapable()) {
+      resolveVapidKey().then((key) => {
+        if (!active || !key) return;
+        setSupported(true);
+        getSubscriptionState().then((s) => active && setSubscribed(s.subscribed));
+      });
+    }
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -90,7 +104,7 @@ const NotificationToggle = ({ audience = "user", align = "right", className = ""
 
       {open && (
         <div className={`absolute mt-2 w-[min(18rem,calc(100vw-4rem))] z-50 ${align === "center" ? "left-1/2 -translate-x-1/2" : "right-0"} bg-white rounded-lg shadow-xl border border-[#2B2B29]/10 p-4 text-left font-[Cormorant_Garamond] text-[#2B2B29]`}>
-          <h4 className="text-xl font-semibold">{title}</h4>
+          <h2 className="text-xl font-semibold">{title}</h2>
           <p className="text-base text-[#2B2B29]/70 mt-1">{blurb}</p>
 
           {iosHint ? (

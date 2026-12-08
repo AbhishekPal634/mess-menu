@@ -1,12 +1,21 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaHome } from "react-icons/fa";
+import { applyPageSeo } from "../utils/seo";
 
 const NotFoundPage = () => {
   const navigate = useNavigate();
 
+  useEffect(() => {
+    applyPageSeo({
+      title: "404 Page Not Found — Mess Menu",
+      description: "The requested page could not be found.",
+      noindex: true,
+    });
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#ECDFCB] p-8">
+    <main className="min-h-screen flex items-center justify-center bg-[#ECDFCB] p-8">
       <div className="bg-[#F9F0E1] max-w-2xl w-full h-full p-8 shadow-lg relative overflow-hidden">
         {/* Decorative corners */}
         <div className="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2 border-[#2B2B29]/30"></div>
@@ -53,7 +62,7 @@ const NotFoundPage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
