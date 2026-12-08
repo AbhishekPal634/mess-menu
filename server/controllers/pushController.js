@@ -43,6 +43,10 @@ const subscribeAs = (audience) => async (req, res) => {
   }
 };
 
+exports.getVapidKey = (req, res) => {
+  res.json({ success: true, publicKey: process.env.VAPID_PUBLIC_KEY || null });
+};
+
 exports.subscribeUser = subscribeAs("user");
 exports.subscribeAdmin = subscribeAs("admin");
 

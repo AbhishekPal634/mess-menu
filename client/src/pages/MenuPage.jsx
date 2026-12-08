@@ -5,8 +5,21 @@ import Line from "../components/Line";
 import { FaCaretRight, FaCaretLeft } from "react-icons/fa";
 import PacmanLoader from "react-spinners/PacmanLoader";
 import NotificationToggle from "../components/NotificationToggle";
+import { applyMenuSeo } from "../utils/seo";
 
 const MEAL_TYPES = ["breakfast", "lunch", "snacks", "dinner"];
+
+const formatMenuDate = (type, dateString) => {
+  if (type === "snacks") {
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, "0");
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const year = today.getFullYear();
+    return `${day}. ${month}. ${year}`;
+  }
+  const [day, month, year] = (dateString || "").split("-");
+  return day && month && year ? `${day}. ${month}. ${year}` : dateString;
+};
 
 // Notifications deep-link to /?meal=lunch
 const getInitialMenuType = () => {
@@ -23,6 +36,12 @@ const MenuPage = () => {
   useEffect(() => {
     fetchAllMenus(getInitialMenuType());
   }, []);
+
+  useEffect(() => {
+    if (menuData) {
+      applyMenuSeo(menuData, allMenus, formatMenuDate(menuData.type, menuData.date));
+    }
+  }, [menuData, allMenus]);
 
   const fetchAllMenus = async (initialType) => {
     try {
@@ -48,26 +67,14 @@ const MenuPage = () => {
       const nextMenu = allMenus.find((menu) => menu.type === type);
       if (nextMenu) {
         setMenuData(nextMenu);
+        window.history.replaceState(null, "", `/?meal=${type}`);
       } else {
         setError(`Menu type ${type} not found`);
       }
     }
   };
 
-  const formatDate = (dateString) => {
-    //change begin
-    if (menuData?.type === "snacks") {
-      // For snacks, use current date
-      const today = new Date();
-      const day = String(today.getDate()).padStart(2, "0");
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const year = today.getFullYear();
-      return `${day}. ${month}. ${year}`;
-    }
-    //change end
-    const [day, month, year] = dateString.split("-");
-    return `${day}. ${month}. ${year}`;
-  };
+  const formatDate = (dateString) => formatMenuDate(menuData?.type, dateString);
 
   const renderNavigation = () => {
     if (!menuData) return null;
@@ -151,34 +158,40 @@ const MenuPage = () => {
     <div className="min-h-screen flex items-center justify-center bg-[#ECDFCB] p-8">
       <div className="bg-[#F9F0E1] max-w-3xl w-full min-h-[calc(100vh-4rem)] p-4 shadow-lg relative overflow-hidden flex flex-col">
         {/* Decorative corners */}
-        <div className="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2 border-[#2B2B29]/30"></div>
-        <div className="absolute top-0 right-0 w-16 h-16 border-r-2 border-t-2 border-[#2B2B29]/30"></div>
-        <div className="absolute bottom-0 left-0 w-16 h-16 border-l-2 border-b-2 border-[#2B2B29]/30"></div>
-        <div className="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2 border-[#2B2B29]/30"></div>
+        <div aria-hidden="true" className="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2 border-[#2B2B29]/30"></div>
+        <div aria-hidden="true" className="absolute top-0 right-0 w-16 h-16 border-r-2 border-t-2 border-[#2B2B29]/30"></div>
+        <div aria-hidden="true" className="absolute bottom-0 left-0 w-16 h-16 border-l-2 border-b-2 border-[#2B2B29]/30"></div>
+        <div aria-hidden="true" className="absolute bottom-0 right-0 w-16 h-16 border-r-2 border-b-2 border-[#2B2B29]/30"></div>
 
         {/* Main content wrapper */}
-        <div className="flex-1">
+        <main className="flex-1">
           {/* Navigation */}
-          {renderNavigation()}
+          <nav aria-label="Meal navigation">{renderNavigation()}</nav>
 
           {/* Menu Type and Date */}
-          <div className="mt-10 flex flex-col items-center justify-center">
-            <h1 className="text-[52px] font-[Kaisei_Decol] leading-[1] text-[#2B2B29] capitalize">
+          <header className="mt-10 flex flex-col items-center justify-center">
+            <h1
+              data-aeo="meal-heading"
+              className="text-[52px] font-[Kaisei_Decol] leading-[1] text-[#2B2B29] capitalize"
+            >
               {menuData.type}
             </h1>
             <div className="mt-2 flex items-center gap-3">
-              <h3 className="text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29]">
+              <time
+                dateTime={menuData.date}
+                className="text-2xl font-[Cormorant_Garamond] font-extralight text-[#2B2B29]"
+              >
                 {formatDate(menuData.date)}
-              </h3>
+              </time>
               <NotificationToggle audience="user" align="center" />
             </div>
-          </div>
+          </header>
 
           <Line className="mt-4 w-[90%]" />
 
-          <div className="px-4">
+          <section aria-label={`${menuData.type} menu items`} data-aeo="meal-items" className="px-4">
             <MenuItems type={menuData.type} menu={menuData.menu} />
-          </div>
+          </section>
 
           <div className="mt-10 mb-2 text-center">
             <div className="inline-block border-t-2 border-b-2 border-[#2B2B29]/30 py-4">
@@ -190,7 +203,23 @@ const MenuPage = () => {
               </p>
             </div>
           </div>
-        </div>
+
+          <section aria-label="Meal timings and frequently asked questions" className="max-w-xl mx-auto mt-6 px-4 text-center">
+            <details className="font-[Cormorant_Garamond] text-[#2B2B29]/80">
+              <summary className="cursor-pointer text-base tracking-wide hover:text-[#2B2B29] select-none">
+                Meal Timings &amp; FAQ
+              </summary>
+              <div className="mt-3 text-left text-base space-y-2 border-t border-[#2B2B29]/15 pt-3">
+                <p>
+                  <strong>What are the daily mess meal timings?</strong> Breakfast starts at 7:30 AM, Lunch at 12:00 PM, and Dinner at 7:30 PM (IST). Special Snacks are served in the afternoon and evening.
+                </p>
+                <p>
+                  <strong>How do I get menu alerts?</strong> Tap the bell icon next to the date to receive a push notification 1 hour before Breakfast, Lunch, or Dinner once updated.
+                </p>
+              </div>
+            </details>
+          </section>
+        </main>
 
         {/* Credits */}
         <footer className="mt-auto pt-8 pb-2">

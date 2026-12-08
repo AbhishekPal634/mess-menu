@@ -1,0 +1,47 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /.well-known/ai-catalog.json
+Disallow: /mess/
+Disallow: /mess/login
+Disallow: /mess/dashboard
+
+User-agent: Googlebot
+Allow: /
+Disallow: /mess/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /mess/
+
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+User-agent: OAI-SearchBot
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+Disallow: /mess/
+
+Sitemap: https://nmims-mess-menu.vercel.app/sitemap.xml

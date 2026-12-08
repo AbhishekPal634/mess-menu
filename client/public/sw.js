@@ -37,7 +37,7 @@ async function post(path, body) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  } catch (_) { /* offline – the user can retry from the site */ }
+  } catch { /* offline – the user can retry from the site */ }
 }
 
 self.addEventListener("notificationclick", (event) => {

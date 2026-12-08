@@ -1,0 +1,22 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "NMIMS Mess Menu",
+    "identifier": "did:web:nmims-mess-menu.vercel.app"
+  },
+  "entries": [
+    {
+      "identifier": "urn:ai:nmims-mess-menu.vercel.app:docs:llms",
+      "displayName": "NMIMS Mess Menu Guide",
+      "type": "text/markdown",
+      "url": "https://nmims-mess-menu.vercel.app/llms.txt",
+      "description": "Structured overview of daily NMIMS Mess Menu views (Breakfast, Lunch, Snacks, Dinner) and IST meal schedule.",
+      "representativeQueries": [
+        "What is on the NMIMS mess menu today?",
+        "What is for lunch or dinner at NMIMS mess?",
+        "What are the NMIMS mess meal timings?"
+      ],
+      "tags": ["menu", "food", "campus", "schedule"]
+    }
+  ]
+}

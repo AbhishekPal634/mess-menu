@@ -6,8 +6,19 @@ const {
   CACHE_DURATION,
 } = require("../utils/cache");
 const Menu = require("../models/menuModel");
+const { MEALS } = require("../config/notifications");
+const { IST_OFFSET_MS, formatTime12, istDateStr } = require("../utils/time");
 
 const VALID_MEAL_TYPES = ["breakfast", "lunch", "snacks", "dinner"];
+
+const getCurrentIstMeal = (now = Date.now()) => {
+  const ist = new Date(now + IST_OFFSET_MS);
+  const time = ist.getUTCHours() * 100 + ist.getUTCMinutes();
+  if (time > 2200 || time <= 930) return "breakfast";
+  if (time > 930 && time <= 1400) return "lunch";
+  if (time > 1400 && time <= 1900) return "snacks";
+  return "dinner";
+};
 
 const getNavigation = (currentType) => {
   const sequence = ["breakfast", "lunch", "snacks", "dinner"];
@@ -181,8 +192,143 @@ const updateMenu = async (req, res) => {
   }
 };
 
+const getAeoFeed = async (req, res) => {
+  try {
+    clearExpiredCache();
+
+    const cacheKey = getCacheKey("all");
+    let allMenus = cache.get(cacheKey);
+
+    if (!allMenus) {
+      const menus = await Menu.find({}).sort({ type: 1 }).lean();
+      if (!menus || menus.length === 0) {
+        return res.status(404).json({ success: false, error: "No menus found" });
+      }
+      allMenus = menus.map((menu) => ({
+        type: menu.type,
+        menu: menu.items,
+        date: menu.date,
+        ...getNavigation(menu.type),
+      }));
+      cache.set(cacheKey, allMenus, CACHE_DURATION);
+    }
+
+    const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/$/, "");
+    const activeMeal = getCurrentIstMeal();
+    const todayIst = istDateStr();
+
+    const formatNames = (m) => {
+      if (m.type === "snacks") {
+        return (m.menu || []).flatMap((c) =>
+          (c.items || []).map((i) => `${String(i.name || "").trim()} (₹${Number(i.price) || 0})`)
+        );
+      }
+      return (m.menu || []).map((i) => String(i).trim()).filter(Boolean);
+    };
+
+    const schedule = Object.fromEntries(
+      Object.entries(MEALS).map(([k, cfg]) => [k, `${formatTime12(cfg.start)} IST`])
+    );
+
+    const summaries = {};
+    const faqEntities = [];
+
+    for (const m of allMenus) {
+      const label = m.type.charAt(0).toUpperCase() + m.type.slice(1);
+      const itemsList = formatNames(m);
+      const summaryText = itemsList.length
+        ? `${label} (${m.date}) includes: ${itemsList.join(", ")}.`
+        : `${label} (${m.date}) has no items listed yet.`;
+
+      summaries[m.type] = {
+        date: m.date,
+        timing: schedule[m.type] || "Afternoon & Evening",
+        url: `${clientUrl}/?meal=${m.type}`,
+        items: itemsList,
+        summary: summaryText,
+      };
+
+      faqEntities.push({
+        "@type": "Question",
+        name: `What is on the ${m.type} mess menu?`,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: summaryText,
+        },
+      });
+    }
+
+    faqEntities.push({
+      "@type": "Question",
+      name: "What are the daily mess meal timings?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: `Breakfast starts at ${schedule.breakfast}, Lunch at ${schedule.lunch}, and Dinner at ${schedule.dinner}. Special Snacks are served in the afternoon and evening.`,
+      },
+    });
+
+    res.json({
+      success: true,
+      dateIST: todayIst,
+      activeMeal,
+      schedule,
+      summaries,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Menu",
+            name: "Daily Campus Mess Menu",
+            url: `${clientUrl}/`,
+            inLanguage: "en-IN",
+            hasMenuSection: allMenus.map((m) =>
+              m.type === "snacks"
+                ? {
+                    "@type": "MenuSection",
+                    name: "Special Snacks",
+                    hasMenuSection: (m.menu || []).map((cat) => ({
+                      "@type": "MenuSection",
+                      name: cat.categoryName,
+                      hasMenuItem: (cat.items || []).map((i) => ({
+                        "@type": "MenuItem",
+                        name: String(i.name || "").trim(),
+                        offers: {
+                          "@type": "Offer",
+                          price: Number(i.price) || 0,
+                          priceCurrency: "INR",
+                        },
+                      })),
+                    })),
+                  }
+                : {
+                    "@type": "MenuSection",
+                    name: `${m.type.charAt(0).toUpperCase() + m.type.slice(1)} (${m.date})`,
+                    hasMenuItem: formatNames(m).map((name) => ({
+                      "@type": "MenuItem",
+                      name,
+                    })),
+                  }
+            ),
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: faqEntities,
+          },
+        ],
+      },
+    });
+  } catch (error) {
+    console.error("Get AEO Feed Error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Internal server error",
+    });
+  }
+};
+
 module.exports = {
   getAllMenus,
   getMenu,
   updateMenu,
+  getAeoFeed,
 };

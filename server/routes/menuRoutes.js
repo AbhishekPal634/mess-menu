@@ -4,10 +4,12 @@ const {
   getAllMenus,
   getMenu,
   updateMenu,
+  getAeoFeed,
 } = require("../controllers/menuController.js");
 const { verifyToken } = require("../middleware/authMiddleware");
 
-router.get("/all", getAllMenus); // New route to get all menus
+router.get("/all", getAllMenus); // Get all menus
+router.get("/aeo", getAeoFeed); // Answer Engine Optimization structured feed
 router.get("/:type", getMenu);
 router.put("/:type", verifyToken, updateMenu);
 
